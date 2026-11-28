@@ -62,7 +62,7 @@ url = "github:0xferrous/agent-stuff"
 type = "fetch"
 
 [inputs.ast-bro]
-url = "github:aeroxy/ast-bro?rev=9f5233c6953dc3067e80a9e329fac8585209a508"
+url = "github:aeroxy/ast-bro"
 
 [inputs.ast-bro.follows]
 nixpkgs = "nixpkgs"
@@ -83,9 +83,6 @@ nixpkgs = "nixpkgs"
 url = "git+https://gitlab.com/rycee/nur-expressions.git?ref=master"
 dir = "pkgs/firefox-addons"
 
-[inputs.firefox-addons.follows]
-nixpkgs = "nixpkgs"
-
 [inputs.flake-parts]
 url = "github:hercules-ci/flake-parts"
 
@@ -98,7 +95,6 @@ nixpkgs = "nixpkgs"
 
 [inputs.home-manager]
 url = "github:nix-community/home-manager/master"
-group = "core"
 
 [inputs.home-manager.follows]
 nixpkgs = "nixpkgs"
@@ -112,6 +108,7 @@ nixpkgs = "nixpkgs"
 [inputs.hyprmoncfg]
 url = "github:crmne/hyprmoncfg"
 type = "fetch"
+frozen = "ec5202443f685d43d3d6f97518b681284568375b"
 
 [inputs.impermanence]
 url = "github:nix-community/impermanence"
@@ -142,15 +139,12 @@ nixpkgs = "nixpkgs"
 
 [inputs.nixpkgs]
 url = "github:nixos/nixpkgs/nixos-unstable"
-group = "core"
 
 [inputs.nixpkgs-stable]
 url = "github:nixos/nixpkgs/nixos-26.05"
-group = "core"
 
 [inputs.nixvim]
 url = "github:nix-community/nixvim"
-group = "core"
 
 [inputs.sops-nix]
 url = "github:Mic92/sops-nix"
