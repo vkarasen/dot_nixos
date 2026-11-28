@@ -283,7 +283,7 @@ in {
           audio-sink-select # click handler: fuzzel menu to switch the default output
           hypr-window-picker # fuzzy window switcher (fuzzel over `hyprctl clients`)
           mission-center # CPU/GPU/fan/system monitoring dashboard (GUI)
-          nixdatifier.packages.${pkgs.system}.nixdatifier # NixOS generation tracker (Qt6)
+          nixdatifier.packages.${pkgs.stdenv.hostPlatform.system}.nixdatifier # NixOS generation tracker (Qt6)
         ];
 
         # Power menu entry so it is also reachable from the fuzzel launcher.

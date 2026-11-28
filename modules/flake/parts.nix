@@ -21,7 +21,7 @@
   # the `.tack/` files (nixpkgs ships 0.1.1, which cannot read them: group
   # updates, `$declared`, `resolver out of date`).
   tack-overlay = final: prev: {
-    tack = inputs.tack.packages.${final.system}.tack;
+    tack = inputs.tack.packages.${final.stdenv.hostPlatform.system}.tack;
   };
   # The hyprland flake builds these packages with their deps in `buildInputs`,
   # but nixpkgs' recipes for the same packages put them in
