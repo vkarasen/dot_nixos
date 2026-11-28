@@ -27,6 +27,11 @@
             [
               bashprivate
               #bash
+              # GITHUB_TOKEN is dynamic (gh auth token) and must be re-evaluated
+              # per interactive shell; home.sessionVariables is frozen at login.
+              ''
+                export GITHUB_TOKEN="$(gh auth token 2>/dev/null)"
+              ''
               ''
                 set -o vi
 
