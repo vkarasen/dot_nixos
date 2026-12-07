@@ -62,7 +62,7 @@ url = "github:0xferrous/agent-stuff"
 type = "fetch"
 
 [inputs.ast-bro]
-url = "github:vkarasen/ast-outline?ref=fix/flake-source-filter"
+url = "github:aeroxy/ast-bro"
 
 [inputs.ast-bro.follows]
 nixpkgs = "nixpkgs"

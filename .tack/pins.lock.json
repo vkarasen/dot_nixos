@@ -1,7 +1,7 @@
 {
   "$declared": {
     "agent-stuff": "github:0xferrous/agent-stuff",
-    "ast-bro": "github:vkarasen/ast-outline?ref=fix/flake-source-filter",
+    "ast-bro": "github:aeroxy/ast-bro",
     "catppuccin": "github:catppuccin/nix",
     "disko": "github:nix-community/disko",
     "firefox-addons": "git+https://gitlab.com/rycee/nur-expressions.git?ref=master",
@@ -39,11 +39,11 @@
   },
   "ast-bro": {
     "type": "github",
-    "owner": "vkarasen",
-    "repo": "ast-outline",
-    "rev": "f4cbdc7b7c13c09670727de68de38908ed2bb495",
-    "narHash": "sha256-r58JkW3eQ4RN2bxc/7ihpERdT1iIEIdOFfxaqtk5ul0=",
-    "lastModified": 1795958783,
+    "owner": "aeroxy",
+    "repo": "ast-bro",
+    "rev": "9739f315300e0a199ba6d30877d1bae93c36ebfb",
+    "narHash": "sha256-mxs3WvCsBc9CLGbYodNeaft8B8+tMmmbp6v4pQ1GL3g=",
+    "lastModified": 1796354384,
     "public": true
   },
   "catppuccin": {
