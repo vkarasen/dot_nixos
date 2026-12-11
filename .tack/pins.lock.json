@@ -50,27 +50,27 @@
     "type": "github",
     "owner": "catppuccin",
     "repo": "nix",
-    "rev": "03f1745409304d845eb408645d815c5469ad9939",
-    "narHash": "sha256-nsdqvA9bfTGSHRV2ixXHzflDCsug/g5JobtidNYRNg4=",
-    "lastModified": 1796392436,
+    "rev": "7a08da8dcaba5ac932ac3365a5dec0be3c594b70",
+    "narHash": "sha256-wGhwTKDAGrrQGbSApViwkp7FnvUweOaAm3gepWjGTUI=",
+    "lastModified": 1796716074,
     "public": true
   },
   "disko": {
     "type": "github",
     "owner": "nix-community",
     "repo": "disko",
-    "rev": "b4b178f363e2e301a6137d734414b1c0182690aa",
-    "narHash": "sha256-D95UsazXHYGv3cCKoiKAdkWttY+IewbtrCy1IB/b7rQ=",
-    "lastModified": 1796026689,
+    "rev": "e1bafa5eb173b5449fd61e5cb39ec175418fb15e",
+    "narHash": "sha256-wqU68YYaaIq4x24qBe3IrlnOwxrB5DPYrHY2gbDIcWs=",
+    "lastModified": 1796912355,
     "public": true
   },
   "firefox-addons": {
     "type": "git",
     "url": "https://gitlab.com/rycee/nur-expressions.git",
     "ref": "refs/heads/master",
-    "rev": "03b44cde4cd8fdccd0615a23c99c81c5d2662256",
-    "narHash": "sha256-ulVMBAQJjP2NoA54Q1GDulzwll+NbAUl3lKQRnLWytk=",
-    "lastModified": 1796529807
+    "rev": "af09d3713783c244a094baf73a998729b3f03af4",
+    "narHash": "sha256-d7aquyojEJFEDX1B0PjwbhZlKmJeKLWUIorGU0WNCR0=",
+    "lastModified": 1796961785
   },
   "flake-parts": {
     "type": "github",
@@ -94,9 +94,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "b477e688fdb29844e805cc87dd2417875fbdb853",
-    "narHash": "sha256-oTnQZxyHhr3Gi29Qv6jkeM8pAI1H3qezzf3M7te2+pQ=",
-    "lastModified": 1796619730,
+    "rev": "24e60be4c1e46ad242ef55631be1eabcb5f4065e",
+    "narHash": "sha256-QaGnMLLsQ5OAAZmbvCPVN3gzJbgQKctlXnc/ObujPvY=",
+    "lastModified": 1796790674,
     "public": true
   },
   "hyprland": {
@@ -179,27 +179,27 @@
     "type": "github",
     "owner": "nixos",
     "repo": "nixpkgs",
-    "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
-    "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
-    "lastModified": 1796087880,
+    "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
+    "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
+    "lastModified": 1796840808,
     "public": true
   },
   "nixpkgs-stable": {
     "type": "github",
     "owner": "nixos",
     "repo": "nixpkgs",
-    "rev": "3c1b4aef12b6d7161428c0a4caf721a9ebc69277",
-    "narHash": "sha256-OLXAYm7X3o5DT6GcQrD/RzZ5EzR1gPrAja/KVTvVoYI=",
-    "lastModified": 1796497007,
+    "rev": "1a679097240bd2402722c2ee3340320ee9b770c5",
+    "narHash": "sha256-rrW2cA6jM5VYd2NOOsqf+MhcY+SbEPWKqzGN5HQ7pIY=",
+    "lastModified": 1796799557,
     "public": true
   },
   "nixvim": {
     "type": "github",
     "owner": "nix-community",
     "repo": "nixvim",
-    "rev": "070b345db450ac19f7da2c2782c4af59740d5872",
-    "narHash": "sha256-TqEYVphr9p7RNjDvKvQvd3O+Us1c2eGW1eFLfx7zp/0=",
-    "lastModified": 1796442931,
+    "rev": "7a670a66c735f4d27b61975625582d535ae85644",
+    "narHash": "sha256-x3cu6AZKei3BG8NfQTQ0jX06tDyxgHGB1hl9WzNx1ug=",
+    "lastModified": 1796767873,
     "public": true
   },
   "sops-nix": {
@@ -215,30 +215,30 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "stylix",
-    "rev": "2cb86ec704362b44bac4e3659af05f0b7c875217",
-    "narHash": "sha256-EL5vU9eD5SHjqjgd7XnTiAUGw2YQWBXVftq3Q709tFw=",
-    "lastModified": 1796333424,
+    "rev": "e58bc9045048a20e8e69198b698924c3eac045e5",
+    "narHash": "sha256-36R2EmHGmBeV716Au00MlA5Jwnf3nPrmLb2u4BNghdQ=",
+    "lastModified": 1796772142,
     "public": true
   },
   "tack": {
     "type": "github",
     "owner": "manic-systems",
     "repo": "tack",
-    "rev": "c13fa67a332494eb085c39b284a0766383fd6064",
-    "narHash": "sha256-b4cnnIxID/tmXyRJsAecDzMNky9jHiXsN7rNgAJ8Vg0=",
-    "lastModified": 1796270030,
+    "rev": "9402a3b42d9638ab71c08a074e4755730ecb7a61",
+    "narHash": "sha256-dxoyn56hF0karF5GHImcaacMRMTEgOBUMczB423ih1U=",
+    "lastModified": 1796864130,
     "public": true
   },
   "tridactyl": {
     "type": "github",
     "owner": "tridactyl",
     "repo": "tridactyl",
-    "rev": "5e62abfa5e450462e87b20af72ad4935fbf1fd91",
-    "narHash": "sha256-NXq71MyvGHM03nAK0p3xx2R/kwYBKVG6RFfriz0DTlc=",
-    "lastModified": 1796372529,
+    "rev": "c7fd7b03010963a16cce8a703c6a57fb59e99656",
+    "narHash": "sha256-eCtbIMZB36yvPIv8wm0Wb8/lp0pjh28EUB/WVITjGHw=",
+    "lastModified": 1796833700,
     "archive": {
-      "hash": "sha256-SvZtNOUg2CTGYel0+n3M/Ne+uW91VD7yPKN36JKpf+0=",
-      "outHash": "sha256-iB5ugtDbLiyztIVhXd3b3O26a1Yd9NFWSHqv8LbzC/s="
+      "hash": "sha256-sYUtuLLKqQ8FD9iny3yCg0MH+DTYype4wVTROi/VU8Y=",
+      "outHash": "sha256-Fw+BJLaslpGvwAy39FZV9vZImskoTB/ROULNXSJCCDg="
     },
     "public": true
   }
