@@ -69,6 +69,13 @@ in {
     default = default-overlay;
   };
 
+  # The tack-resolved pin set as a first-class flake output, so a consumer
+  # (the corporate flake) reads the private flake's closed pins off
+  # `inputs.private.pins.<name>` instead of transitively off
+  # `inputs.private.inputs.<name>` or via a `follows` edge. tack reserves the
+  # removed keys, so this stays stable across future `tack add`.
+  flake.pins = builtins.removeAttrs inputs ["self" "_meta" "_patched" "__functor"];
+
   perSystem = {system, ...}: {
     _module.args.pkgs = import inputs.nixpkgs {
       inherit system;

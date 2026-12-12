@@ -32,6 +32,7 @@ After the refactor these outputs are available on `inputs.private`:
 | Output | Type | What it is |
 |---|---|---|
 | `flake.homeModules.pi-module` | HM module (path) | Declares the `programs.pi-coding-agent.skills` option and wires it into `settings.skills`. Import this to use the structured option API instead of writing to `settings` directly. |
+| `flake.pins` | Attrset of flake inputs | The private flake's tack-resolved, closed pin set (`nixpkgs`, `nixpkgs-stable`, `nixvim`, `home-manager`, `ast-bro`, …). Read this instead of reaching through `inputs.private.inputs.*` or declaring a `follows` edge. |
 | `flake.lib.pi.mkSkills` | Function `{ pkgs, ast-bro } → attrset` | Returns `{ mkAstBroSkill, mkSourceSkill }` — the same derivation builders used by the private config. |
 | `flake.modules.homeManager.*` | Attrset of HM modules | Full dendritic aspect store. Individual aspects can be cherry-picked or the whole set folded in. |
 | `flake.modules.generic.*` | Attrset of HM modules | Class-agnostic modules, notably `my-options` which declares `my.is_private`, `my.git.email`, `my.portable.*`, `my.homeConfigurationName`. |
@@ -61,19 +62,23 @@ inputs = {
   private = {
     url = "github:vkarasen/dot_nixos";   # or path:/path/to/local/clone
   };
-
-  # Follow ast-bro from the private flake so skill derivations use the same
-  # version the private config was tested against.
-  ast-bro.follows = "private/ast-bro";
 };
 ```
 
-nixpkgs is not declared as a corporate input. It comes from the private flake
-transitively (`inputs.private.inputs.nixpkgs`), and pi-bun from the overlay.
-Build the configured pkgs once and use it for the home-manager evaluation:
+**Pins rule:** the corporate flake declares **no** `follows` edges and no
+nixpkgs input of its own. It reads the private flake's closed pins off
+`inputs.private.pins.<name>` — never transitively off
+`inputs.private.inputs.<name>`, and never via `ast-bro.follows =
+"private/ast-bro"` or any equivalent edge. The private flake derives `pins`
+from its tack-resolved input set, so every pin name (`nixpkgs`,
+`nixpkgs-stable`, `nixvim`, `home-manager`, `ast-bro`, …) is a plain
+attribute: one closed set, one version, no lockstep maintenance.
+
+Build the configured pkgs once from the pinned nixpkgs and use it for the
+home-manager evaluation:
 
 ```nix
-pkgs = import inputs.private.inputs.nixpkgs {
+pkgs = import inputs.private.pins.nixpkgs {
   inherit system;
   config.allowUnfree = true;
   overlays = [ inputs.private.overlays.default ];
@@ -149,7 +154,7 @@ corporate flake. This is the aspect that owns your corporate pi settings:
     # mkSkills returns { mkAstBroSkill, mkSourceSkill }.
     buildSkills = pkgs: inputs.private.lib.pi.mkSkills {
       inherit pkgs;
-      ast-bro = inputs.ast-bro;   # follows private/ast-bro — same derivation
+      ast-bro = inputs.private.pins.ast-bro;   # closed pin from the private flake — same derivation
     };
   in {
     pkgs,
@@ -237,7 +242,7 @@ No `follows`, no `extraSpecialArgs`, no action required. The catppuccin
 theming, nix-index/comma, nixvim HM module, sops-nix module, and ast-bro
 package all just work when you include `external` in the modules list.
 
-No nixpkgs follows is needed — see Step 1: nixpkgs and pi-bun come from inputs.private.inputs.nixpkgs + inputs.private.overlays.default.
+No nixpkgs follows is needed — see Step 1: nixpkgs and pi-bun come from inputs.private.pins.nixpkgs + inputs.private.overlays.default.
 
 ---
 

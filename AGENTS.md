@@ -46,7 +46,7 @@ standalone portable config opts into the universal `homeManager.core` bundle.
 flake.nix                         # thin: tack import + mkFlake (import-tree ./modules)
 modules/
   flake/                          # flake-level wiring (NOT aspects)
-    parts.nix                     # opt into flake.modules.<class>; systems; allowUnfree pkgs + flake.overlays (stable, pi-bun); formatter
+    parts.nix                     # opt into flake.modules.<class>; systems; allowUnfree pkgs + flake.overlays (stable, pi-bun) + flake.pins (tack pin set); formatter
     home-configurations.nix       # portable config = homeManager.core + generic.* (TUI-only)
     nixos-configurations.nix      # per host: modules (nixos.*) + homeModules (homeManager.*) + generic.*
     home-modules.nix              # flake.homeModules.* — standalone HM modules for cross-flake import

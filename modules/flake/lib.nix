@@ -5,11 +5,14 @@
   flake.lib.pi = {
     # Build skill derivations with the private flake's builders.
     # Usage from a consumer flake:
-    #   let skills = inputs.private.lib.pi.mkSkills { inherit pkgs; ast-bro = inputs.ast-bro; };
+    #   let skills = inputs.private.lib.pi.mkSkills {
+    #         inherit pkgs;
+    #         ast-bro = inputs.private.pins.ast-bro;
+    #       };
     #   in { "ast-bro" = skills.mkAstBroSkill; }
     # Returns the _skills.nix attrset: { mkAstBroSkill, mkSourceSkill }.
     # ponytail: ast-bro input passed explicitly so the consumer pins its own version;
-    # follows = "private/ast-bro" is the recommended approach (see corporate wiring skill).
+    # consumers read inputs.private.pins.ast-bro (see the corporate wiring skill).
     mkSkills = {
       pkgs,
       ast-bro,
