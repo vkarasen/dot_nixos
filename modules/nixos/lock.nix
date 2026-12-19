@@ -1,5 +1,6 @@
-# Dendritic aspect: lock (NixOS class) — lock screen (hyprlock), idle daemon
-# (hypridle), and the login greeter (greetd + ReGreet).
+# Dendritic aspect: lock (NixOS class) — lock screen (hyprlock) and idle daemon
+# (hypridle). Login / display manager is SDDM (modules/nixos/guest.nix);
+# ReGreet/greetd is not used.
 #
 # Lock policy:
 #   - never auto-lock on idle — hypridle's idle listener (suspend on battery)
@@ -9,8 +10,8 @@
 #     machine always wakes to the lock screen (laptop only — a desktop PC never
 #     auto-suspends, so it never auto-locks)
 #   - manual lock via SUPER+ESC (desktop concern; see modules/home/desktop.nix)
-#   - this aspect (greetd + hyprlock PAM) is a GUI/login concern, kept for every
-#     GUI host even though only laptops auto-lock
+#   - this aspect (hyprlock PAM + login keyring unlock) is a GUI/login concern,
+#     kept for every GUI host even though only laptops auto-lock
 {...}: {
   flake.modules.nixos.lock = {
     config,
@@ -31,15 +32,12 @@
 
     # Unlock the user's gnome-keyring with the login password, so nm-applet
     # can read stored wifi PSKs without a separate keyring-unlock prompt.
-    # greetd's PAM stack just substacks/includes `login`, so the module must
-    # be wired here for it to run during greetd auth/session.
+    # SDDM's PAM stack substacks/includes the `login` service (sddm.nix
+    # `security.pam.services.sddm`), so pam_gnome_keyring in `login` runs
+    # during SDDM login. modules/nixos/gnome-keyring.nix already sets
+    # this via `services.gnome.gnome-keyring.enable` (nixpkgs
+    # gnome-keyring.nix:38); kept explicit so the lock aspect does not depend
+    # on the gnome-keyring aspect being selected.
     security.pam.services.login.enableGnomeKeyring = true;
-
-    # Login screen: greetd + ReGreet (GTK). Replaces the TTY auto-start.
-    services.displayManager.regreet = {
-      enable = true;
-      # Single user + single session: skip the user/session selection UI.
-      settings.skip_selection = true;
-    };
   };
 }

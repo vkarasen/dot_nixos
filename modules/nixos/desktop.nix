@@ -8,9 +8,10 @@
 
     # Hyprland, the dynamic tiling Wayland compositor. Enabling it also wires
     # up xdg-desktop-portal-hyprland (portalPackage default) for screen
-    # sharing. Launch it from a TTY with `start-hyprland` (the module's
-    # wrapper, on the system PATH); the auto-start hook lives in
-    # modules/home/desktop.nix via programs.bash.profileExtra.
+    # sharing. SDDM (enabled in modules/nixos/guest.nix) owns login greeter-first
+    # (no autologin): vkarasen signs in to Hyprland from the greeter; the
+    # profileExtra hook in modules/home/desktop.nix is only a TTY fallback when
+    # no display manager runs.
     programs.hyprland.enable = true;
 
     # OpenGL/Mesa infrastructure Hyprland needs for EGL rendering on the iGPU.

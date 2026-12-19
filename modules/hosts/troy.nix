@@ -20,6 +20,7 @@
     config.flake.modules.nixos.monitoring
     config.flake.modules.nixos.lock
     config.flake.modules.nixos.sleep
+    config.flake.modules.nixos.guest
   ];
 
   # Home-manager aspects this host opts into. `core` is the universal tooling;

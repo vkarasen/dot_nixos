@@ -1,5 +1,5 @@
 # Dendritic aspect: stylix (NixOS class) — holistic base16 theming for the
-# desktop surface (GTK, console, greeter, ...). The terminal/CLI layer stays
+# desktop surface (GTK, console, ...). The terminal/CLI layer stays
 # with catppuccin-nix (see modules/home/external.nix and the desktop aspect),
 # so Stylix targets the DE surface only.
 #
@@ -28,7 +28,6 @@
       targets = {
         gtk.enable = true;
         console.enable = true; # TTY palette (replaces the manual console.colors)
-        regreet.enable = true; # login screen
       };
     };
 

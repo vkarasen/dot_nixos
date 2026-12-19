@@ -22,6 +22,7 @@
     config.flake.modules.nixos.monitoring
     config.flake.modules.nixos.lock
     config.flake.modules.nixos.sleep
+    config.flake.modules.nixos.guest
   ];
 
   # No laptop (wired desktop). Wifi via a USB dongle is optional — the wifi

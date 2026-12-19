@@ -17,7 +17,7 @@
 # aspect without a GUI — and the portable TUI-only homeConfigurations.vkarasen,
 # which never imports desktop at all — gets no Stylix home config, while a GUI
 # host that wants none can opt out with `stylix.enable = false`. System-level
-# theming (console, regreet, dconf) stays on the NixOS side in
+# theming (console, dconf) stays on the NixOS side in
 # modules/nixos/stylix.nix.
 {inputs, ...}: {
   flake.modules.homeManager.stylix = {
