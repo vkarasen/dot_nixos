@@ -47,6 +47,39 @@
         module system's copy stays false.
       '';
     };
+    options.my.privateWorkspace = {
+      enable = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = ''
+          Whether the private (hidden) workspace is hidden from the UI: the
+          waybar workspaces module, the SUPER+o fuzzy window picker, and the
+          hyprshell alt-tab switcher. The workspace itself is a NAMED workspace
+          and is always excluded from numbered-workspace cycling
+          (cycle_skip_private in desktop.nix), because Hyprland does not number
+          named workspaces.
+        '';
+      };
+      name = lib.mkOption {
+        type = lib.types.str;
+        default = "hidden";
+        description = ''
+          Hyprland workspace NAME of the private workspace (arbitrary string;
+          non-numeric names are fully supported). Referenced as a bare string —
+          no "name:" prefix — by hl.dsp.focus / hl.dsp.window.move and the
+          workspace rule.
+        '';
+      };
+      key = lib.mkOption {
+        type = lib.types.str;
+        default = "9";
+        description = ''
+          Key bound under SUPER to focus the private workspace (SUPER+<key>,
+          SUPER+SHIFT+<key> to send a window there). Independent of the
+          workspace name.
+        '';
+      };
+    };
     options.my.host = lib.mkOption {
       type = lib.types.str;
       default = "unknown";

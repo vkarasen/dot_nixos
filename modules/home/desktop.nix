@@ -24,6 +24,11 @@ in {
       config,
       ...
     }: let
+      privateWs = config.my.privateWorkspace;
+      privateWsJq =
+        lib.optionalString privateWs.enable
+        ''select(.workspace.name != "${privateWs.name}") | '';
+
       # ghostty bundles share/terminfo/g/ghostty, which ncurses 6.6 also ships;
       # both land in the shared home-manager buildEnv and collide. Drop ghostty's
       # duplicate g/ghostty entry and keep x/xterm-ghostty, which ncurses lacks.
@@ -65,8 +70,8 @@ in {
           'Workspace: Go to workspace 5 — SUPER+5' \
           'Workspace: Previous / next workspace (skips private) — SUPER+CTRL+Left / Right' \
           'Workspace: Last workspace (skips private) — SUPER+A' \
-          'Workspace: Private workspace — SUPER+9' \
-          'Workspace: Send window to private workspace — SUPER+Shift+9' \
+          'Workspace: Private workspace — SUPER+${privateWs.key}' \
+          'Workspace: Send window to private workspace — SUPER+Shift+${privateWs.key}' \
           'Scratch: Toggle scratchpad (terminal if empty) — SUPER+S' \
           'Scratch: Send window to scratchpad — SUPER+Shift+S' \
           'Gesture: 3-finger horizontal swipe switches workspace' \
@@ -275,8 +280,8 @@ in {
         ];
         text = ''
           clients="$(hyprctl clients -j)"
-          mapfile -t addrs < <(jq -r '.[] | select(.workspace.name != "9") | .address' <<< "$clients")
-          mapfile -t disp  < <(jq -r '.[] | select(.workspace.name != "9") | ((.class // "") + " — " + (.title // ""))' <<< "$clients")
+          mapfile -t addrs < <(jq -r '.[] | ${privateWsJq}.address' <<< "$clients")
+          mapfile -t disp  < <(jq -r '.[] | ${privateWsJq}((.class // "") + " — " + (.title // ""))' <<< "$clients")
 
           if [ "''${#disp[@]}" -eq 0 ]; then exit 0; fi
 
@@ -490,7 +495,7 @@ in {
                 "hyprland/workspaces" = {
                   format = "{name}";
                   on-click = "activate";
-                  ignore-workspaces = ["9"]; # hide the private workspace from the bar
+                  ignore-workspaces = lib.optional privateWs.enable privateWs.name; # hide the private workspace from the bar
                 };
 
                 clock = {
@@ -733,6 +738,7 @@ in {
               switch = {
                 modifier = "super";
                 key = "Tab";
+                exclude_workspaces = lib.optionalString privateWs.enable "^${lib.escapeRegex privateWs.name}$";
               };
             };
           };
@@ -842,15 +848,16 @@ in {
 
             # Workspace-specific layout overrides (the hybrid half). Rendered
             # as hl.workspace_rule({ ... }). Workspace 1 keeps dwindle; the
-            # private workspace 9 is pinned to scrolling (explicit; matches the
-            # default); every other workspace uses the scrolling default above.
+            # private workspace (my.privateWorkspace.name) is pinned to
+            # scrolling (explicit; matches the default); every other workspace
+            # uses the scrolling default above.
             workspace_rule = [
               {
                 workspace = "1";
                 layout = "dwindle";
               }
               {
-                workspace = "9";
+                workspace = privateWs.name;
                 layout = "scrolling";
               }
             ];
@@ -983,20 +990,21 @@ in {
                 ];
               }
 
-              # Private workspace 9: SUPER+9 focuses it, SUPER+SHIFT+9 sends
-              # the active window there silently (follow = false). Hidden from
-              # waybar (ignore-workspaces), the SUPER+o picker, and the
-              # cycle/swipe (cycle_skip9 in extraConfig).
+              # Private workspace (my.privateWorkspace): SUPER+<key> focuses it,
+              # SUPER+SHIFT+<key> sends the active window there silently
+              # (follow = false). Hidden from waybar (ignore-workspaces), the
+              # SUPER+o picker, and the cycle/swipe (cycle_skip_private in
+              # extraConfig).
               {
                 _args = [
-                  (lib.generators.mkLuaInline ''mod .. " + 9"'')
-                  (lib.generators.mkLuaInline ''hl.dsp.focus({ workspace = "9" })'')
+                  (lib.generators.mkLuaInline ''mod .. " + ${privateWs.key}"'')
+                  (lib.generators.mkLuaInline ''hl.dsp.focus({ workspace = "${privateWs.name}" })'')
                 ];
               }
               {
                 _args = [
-                  (lib.generators.mkLuaInline ''mod .. " + SHIFT + 9"'')
-                  (lib.generators.mkLuaInline ''hl.dsp.window.move({ workspace = "9", follow = false })'')
+                  (lib.generators.mkLuaInline ''mod .. " + SHIFT + ${privateWs.key}"'')
+                  (lib.generators.mkLuaInline ''hl.dsp.window.move({ workspace = "${privateWs.name}", follow = false })'')
                 ];
               }
 
@@ -1206,16 +1214,16 @@ in {
             end
 
             -- Cycle to the previous/next existing numbered workspace, skipping
-            -- the private workspace 9 (and any special workspaces). Hyprland's
+            -- the private workspace (and any special workspaces). Hyprland's
             -- native e±1 has no per-workspace exclusion, so this reimplements
             -- it over hl.get_workspaces(). dir = 1 (next) or -1 (previous).
-            local function cycle_skip9(dir)
+            local function cycle_skip_private(dir)
               local active = hl.get_active_workspace()
               local ids = {}
               for _, ws in ipairs(hl.get_workspaces()) do
                 -- Keep only numbered workspaces: specials carry a negative id
                 -- (or nil) and named workspaces a nil id, so both are dropped.
-                if ws.id ~= nil and ws.id >= 0 and ws.addressable_name ~= "9" then
+                if ws.id ~= nil and ws.id >= 0 and ws.addressable_name ~= "${privateWs.name}" then
                   table.insert(ids, ws.id)
                 end
               end
@@ -1237,23 +1245,23 @@ in {
             end
 
             -- Adjacent-workspace cycling (replaces the old settings.bind e±1
-            -- entries): SUPER+CTRL+Left/Right, skipping workspace 9.
-            hl.bind(mod .. " + CTRL + left", function() cycle_skip9(-1) end)
-            hl.bind(mod .. " + CTRL + right", function() cycle_skip9(1) end)
+            -- entries): SUPER+CTRL+Left/Right, skipping the private workspace.
+            hl.bind(mod .. " + CTRL + left", function() cycle_skip_private(-1) end)
+            hl.bind(mod .. " + CTRL + right", function() cycle_skip_private(1) end)
 
             -- Back-and-forth (SUPER+A) that never lands on the private
-            -- workspace 9. hl.get_last_workspace() is the same "previous" the
-            -- focus dispatcher uses, but returned as a value so we can veto 9.
+            -- workspace. hl.get_last_workspace() is the same "previous" the
+            -- focus dispatcher uses, but returned as a value so we can veto it.
             local function back_and_forth()
               local active = hl.get_active_workspace()
               local prev = hl.get_last_workspace()
-              if prev and prev.id ~= nil and prev.id >= 0 and prev.addressable_name ~= "9" then
+              if prev and prev.id ~= nil and prev.id >= 0 and prev.addressable_name ~= "${privateWs.name}" then
                 hl.dispatch(hl.dsp.focus({ workspace = prev.addressable_name }))
-              elseif active and active.addressable_name == "9" then
+              elseif active and active.addressable_name == "${privateWs.name}" then
                 -- On the private workspace with no valid previous: leave to 1.
                 hl.dispatch(hl.dsp.focus({ workspace = "1" }))
               end
-              -- else: no valid target and not on 9 -> stay put (no-op)
+              -- else: no valid target and not on the private workspace -> stay put (no-op)
             end
             hl.bind(mod .. " + a", function() back_and_forth() end)
 
@@ -1303,14 +1311,14 @@ in {
             hl.bind(mod .. " + o", hl.dsp.exec_cmd("hypr-window-picker"))
 
             -- 3-finger horizontal swipe cycles through existing workspaces
-            -- (skipping private workspace 9, wrapping like
-            -- SUPER+CTRL+Left/Right -> cycle_skip9). The native `workspace`
+            -- (skipping the private workspace, wrapping like
+            -- SUPER+CTRL+Left/Right -> cycle_skip_private). The native `workspace`
             -- swipe action only supports monitor/relative prefixes (no wrap),
             -- so these use Lua callbacks. This is a
             -- discrete swipe->switch trigger, not a finger-following swipe.
             -- Swipe left = next, swipe right = previous (macOS-style).
-            hl.gesture({ fingers = 3, direction = "left",  action = function() cycle_skip9(1) end })
-            hl.gesture({ fingers = 3, direction = "right", action = function() cycle_skip9(-1) end })
+            hl.gesture({ fingers = 3, direction = "left",  action = function() cycle_skip_private(1) end })
+            hl.gesture({ fingers = 3, direction = "right", action = function() cycle_skip_private(-1) end })
           '';
         };
       };
