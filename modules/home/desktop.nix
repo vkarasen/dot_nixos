@@ -91,7 +91,12 @@ in {
         | fuzzel --dmenu --prompt 'Keys ' --width 70 --lines 40
       '';
 
-      # Power menu (SUPER+P): a fuzzel picker over the six session actions.
+      # Power menu (SUPER+P): a fuzzel picker over the eight session actions.
+      # Log out exits Hyprland and returns to the SDDM greeter. Switch user locks
+      # this session first, waits for Hyprland to confirm the session lock is
+      # held, then asks SDDM for a greeter on a new VT via its D-Bus
+      # SwitchToGreeter method; the Hyprland session keeps running (vkarasen has
+      # linger = true).
       # systemctl is called by absolute path (as in modules/home/laptop.nix) so
       # the script never depends on the ambient PATH; fuzzel/hyprlock are picked
       # up from it the same way hypr-cheatsheet does.
@@ -99,15 +104,45 @@ in {
         choice="$(
           printf '%s\n' \
             'Lock' \
+            'Log out' \
+            'Switch user' \
             'Suspend' \
             'Suspend then hibernate' \
             'Hibernate' \
             'Reboot' \
             'Power off' \
-            | fuzzel --dmenu --prompt 'Power ' --width 40 --lines 6 || true
+            | fuzzel --dmenu --prompt 'Power ' --width 40 --lines 8 || true
         )"
         case "$choice" in
           'Lock') hyprlock ;;
+          'Log out') hyprctl dispatch "hl.dsp.exit()" ;;
+          'Switch user')
+            # Lock this session and wait until the lock is actually held before
+            # switching away. `hyprctl locked` is Hyprland's authoritative
+            # ext-session-lock state (IPC command in src/ipc/s1/Commands.cpp,
+            # getIsLocked -> SessionLockManager::isSessionLocked(); it flips to
+            # true when hyprlock's session-lock object is created, at which point
+            # Hyprland has already cleared focus/input grabs and blocked session
+            # keybinds). Poll it with a bounded 2s timeout instead of a fixed
+            # sleep; if the lock never lands, abort rather than switch, so the
+            # session is never reachable unlocked via Ctrl+Alt+F<n>.
+            hyprlock --grace 0 &
+            locked=0
+            i=0
+            while [ "$i" -lt 40 ]; do
+              if [ "$(hyprctl locked 2>/dev/null)" = "true" ]; then
+                locked=1
+                break
+              fi
+              sleep 0.05
+              i=$((i + 1))
+            done
+            if [ "$locked" -ne 1 ]; then
+              echo "power-menu: hyprlock did not take the session lock; aborting switch" >&2
+              exit 1
+            fi
+            /run/current-system/sw/bin/busctl call org.freedesktop.DisplayManager /org/freedesktop/DisplayManager/Seat0 org.freedesktop.DisplayManager.Seat SwitchToGreeter
+            ;;
           'Suspend') /run/current-system/sw/bin/systemctl suspend ;;
           'Suspend then hibernate') /run/current-system/sw/bin/systemctl suspend-then-hibernate ;;
           'Hibernate') /run/current-system/sw/bin/systemctl hibernate ;;
@@ -332,8 +367,15 @@ in {
           enable = true;
           settings = {
             general = {
-              hide_cursor = true;
-              grace = 5;
+              # Required so the switch-user button's `onclick` fires: with
+              # hide_cursor = true hyprlock never reports hover, so the click
+              # handler returns immediately and does nothing.
+              hide_cursor = false;
+              # No grace period: `grace` is a no-password unlock window, which
+              # would overlap the switch-user VT change and leave the session
+              # unlockable without a password. Require the password immediately
+              # (hyprlock's CLI default is 0 too).
+              grace = 0;
             };
             input-field = {
               monitor = "";
@@ -356,15 +398,34 @@ in {
                 halign = "center";
                 valign = "center";
               }
+              {
+                monitor = "";
+                text = "Switch user";
+                font_size = 20;
+                position = "0, -100";
+                halign = "center";
+                valign = "center";
+                onclick = "/run/current-system/sw/bin/busctl call org.freedesktop.DisplayManager /org/freedesktop/DisplayManager/Seat0 org.freedesktop.DisplayManager.Seat SwitchToGreeter";
+              }
             ];
           };
         };
 
-        # Auto-start Hyprland on the first TTY login (minimal, no display
-        # manager). `start-hyprland` is the NixOS module wrapper that sets up the
-        # Wayland environment; quitting Hyprland returns to the login prompt.
+        # Auto-start Hyprland on the first TTY login only when no display
+        # manager / graphical session is already active (SDDM is greeter-first
+        # with no autologin, so the user logs in from the greeter and SDDM
+        # launches the chosen session itself; starting Hyprland again here
+        # would double-launch). `start-hyprland` is the NixOS module wrapper
+        # that sets up the Wayland environment. On SDDM hosts (troy) quitting
+        # Hyprland returns to the SDDM greeter, which requires logging in again
+        # (no automatic login); the `XDG_VTNR=1` branch is effectively dead on
+        # troy under SDDM and is only an intended fallback for non-DM hosts.
         programs.bash.profileExtra = ''
-          if [ -z "$WAYLAND_DISPLAY" ] && [ "$XDG_VTNR" = "1" ]; then
+          if [ -z "''${WAYLAND_DISPLAY:-}" ] \
+            && [ -z "''${XDG_SESSION_TYPE:-}" ] \
+            && [ -z "''${XDG_CURRENT_DESKTOP:-}" ] \
+            && [ "''${XDG_VTNR:-}" = "1" ] \
+            && ! systemctl is-active --quiet display-manager.service 2>/dev/null; then
             exec start-hyprland
           fi
         '';
@@ -807,7 +868,8 @@ in {
                 (lib.generators.mkLuaInline ''
                   function()
                     -- The compositor is up now, but graphical-session.target fired
-                    -- ~6s earlier (manual `exec start-hyprland`), so hyprshell and
+                    -- ~6s earlier (SDDM/display-manager starts the session), so
+                    -- hyprshell and
                     -- waybar may have started against a stale/missing socket. Push
                     -- the live session signature into the systemd user manager and
                     -- restart both against the live compositor. `restart` also
