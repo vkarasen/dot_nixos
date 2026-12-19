@@ -80,7 +80,8 @@ belong in that kdbx as **attachments**, because losing both host keys makes
 ## 4. First boot (on the laptop)
 
 1. LUKS prompt → type the passphrase.
-2. Boot lands at a TTY (no desktop yet).
+2. Boot lands at the **SDDM** greeter; log in as `vkarasen` with your password
+   to start Hyprland (troy selects the `nixos.guest` aspect).
 3. From the driving machine (troy or your workstation): `ssh vkarasen@<ip>`
    — key auth works because the **public** key is already authorized
    declaratively by `users.users.vkarasen.openssh.authorizedKeys.keys` in
@@ -256,6 +257,9 @@ nh os switch .#troy
    `legacy` host there is no Secure Boot: GRUB + bios_grub + unencrypted
    `/boot` instead (skip this step entirely).
 5. **desktop.nix** — Hyprland + terminal + Firefox.
+6. **guest.nix** — greeter-first SDDM (no autologin; user-dispatching `default`
+   session), the Cinnamon (Wayland) guest layer, and the unprivileged `guest`
+   user.
 
 ## 7. Remote builder (zqnr.de)
 
@@ -621,10 +625,11 @@ expected `setupSecrets` failure to tolerate (step 4.2).
       *pub* key differs from the one enrolled in `.sops.yaml`, the flake was
       built from a commit that did not contain the anchor edit — fix the commit
       and redeploy rather than swapping keys.)
-   **Console login is the cheapest early test:** at the TTY, log in as
-   `vkarasen` with the login password from the kdbx entry (the same password
-   troy uses — both hosts read the same sops `user-password` hash). If that
-   works, `user-password` decrypted and sudo will prompt for it normally.
+   **Console login is the cheapest early test:** SDDM is what's on screen; switch
+   to another VT (Ctrl+Alt+F2) to reach a console, then log in as `vkarasen` with
+   the login password from the kdbx entry (the same password troy uses — both
+   hosts read the same sops `user-password` hash). If that works, `user-password`
+   decrypted and sudo will prompt for it normally.
 3. **Confirm the two-disk layout before going further** — `/persist` and
    `/home` must both be mounted from `cryptpersist`, not from `cryptroot`:
    ```bash

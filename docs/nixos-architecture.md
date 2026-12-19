@@ -117,8 +117,14 @@ measurements to `/run/log/systemd/tpm2-measure.log`.)
   `screenshot` helper. `modules/nixos/desktop.nix` enables the
   compositor (and the screen-share portal); `modules/home/desktop.nix` holds the
   apps + their config.
-- Launch: log in on **tty1** → `~/.bash_profile` runs `exec start-hyprland` (no
-  display manager). Quitting Hyprland returns to the login prompt.
+- Launch: **SDDM** is greeter-first, with no autologin (enabled in
+  `modules/nixos/guest.nix`). The preselected session is the user-dispatching
+  `default` session (`defaultSession "default"`): `guest` gets Cinnamon
+  (Wayland), everyone else gets Hyprland. Quitting Hyprland returns to the SDDM
+  greeter, which requires logging in again. The `~/.bash_profile` /
+  `programs.bash.profileExtra` hook is only a TTY fallback for hosts without a
+  display manager. The power menu's Switch user locks the session (waits for
+  Hyprland to report the session lock held) before switching to the greeter.
 - Layout: `general.layout = "scrolling"` (niri-like columns) is the default,
   with `workspace_rule` (a list) pinning **workspace 1 to dwindle** (so every
   other regular workspace scrolls) and the **private workspace 9 to scrolling**
