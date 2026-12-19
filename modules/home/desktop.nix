@@ -1,8 +1,8 @@
 # Dendritic aspect: desktop (home-manager class) — Hyprland config + the
 # Wayland desktop apps (ghostty, waybar, mako, fuzzel, vesktop) +
 # clipboard/screenshot tools. The compositor itself is enabled in
-# modules/nixos/desktop.nix. This aspect also bundles the stylix and vesktop
-# home aspects via `imports` below, so importing desktop brings both.
+# modules/nixos/desktop.nix. This aspect also bundles the stylix, vesktop and
+# udiskie home aspects via `imports` below, so desktop brings all three.
 {
   config,
   inputs,
@@ -12,6 +12,7 @@
   tridactylAspect = config.flake.modules.homeManager.tridactyl;
   neovideAspect = config.flake.modules.homeManager.neovide;
   vesktopAspect = config.flake.modules.homeManager.vesktop;
+  udiskieAspect = config.flake.modules.homeManager.udiskie;
 in {
   flake.modules.homeManager.desktop = let
     hyprmoncfg = config.flake.modules.homeManager.hyprmoncfg;
@@ -295,6 +296,7 @@ in {
       imports = [
         stylixAspect
         # vesktopAspect
+        udiskieAspect
         hyprmoncfg
         tridactylAspect
         neovideAspect
