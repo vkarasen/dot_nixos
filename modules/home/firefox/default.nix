@@ -1,5 +1,6 @@
 # Dendritic aspect: firefox (home-manager class) — Firefox, configured
-# declaratively with pinned add-ons (uBlock Origin + SponsorBlock) and Intel
+# declaratively with pinned add-ons (uBlock Origin + SponsorBlock + Auto Tab
+# Discard) and Intel
 # VA-API video-decode prefs. Theming is owned by Stylix (modules/home/stylix.nix),
 # not here.
 #
@@ -36,6 +37,7 @@
           sponsorblock # YouTube sponsor-segment skipping
           darkreader # dark-by-default catch-all for sites that ignore prefers-color-scheme
           reddit-enhancement-suite
+          auto-tab-discard # proactive background-tab discarding (memory)
         ];
 
         settings = {
