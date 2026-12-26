@@ -18,6 +18,9 @@
         ast-bro = astBroInput;
       };
       astBroSkill = skills.mkAstBroSkill;
+      # North-star skill pointing at the blessed Rust template, materialized from
+      # this repo's templates/rust into an immutable store path.
+      rustTemplateSkill = skills.mkRustTemplateSkill ../../../templates/rust;
       # Consumed from the agent-stuff flake input (flake = false), not copied in.
       nixSearchSkill = skills.mkSourceSkill "nix-search" (agentStuffSrc + "/skills/nix-search");
       # Companion guidance for the Google Workspace MCP server.
@@ -196,6 +199,8 @@
         ];
         skills = {
           "ast-bro" = astBroSkill;
+          "rust-template" = rustTemplateSkill;
+          "template-methodology" = ./skills/template-methodology;
           "nix-search" = nixSearchSkill;
           "herdr" = builtins.readFile (pkgs.herdr.src + "/skills/herdr/SKILL.md");
           "google-workspace" = googleWorkspaceSkill;
