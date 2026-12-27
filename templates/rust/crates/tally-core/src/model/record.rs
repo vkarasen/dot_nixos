@@ -10,7 +10,11 @@ use crate::error::ValidationError;
 use crate::model::value::Component;
 
 /// Severity of a log record, ordered from least to most severe.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+///
+/// Serialises as the lower-case name (`"info"`), but *deserialises*
+/// case-insensitively — the grammar accepts any case too, so JSON input that
+/// says `"INFO"` must not be rejected.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Level {
     /// Fine-grained tracing.
@@ -74,6 +78,16 @@ impl Level {
     }
 }
 
+impl<'de> Deserialize<'de> for Level {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let raw = String::deserialize(deserializer)?;
+        raw.parse::<Self>().map_err(serde::de::Error::custom)
+    }
+}
+
 impl fmt::Display for Level {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(self.as_str())
@@ -113,8 +127,48 @@ pub struct Record {
     /// Component that emitted the record.
     pub component: Component,
     /// Free-form key/value attributes, sorted by key.
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    ///
+    /// Validated on deserialisation: every key must match `[a-z][a-z0-9_]*`
+    /// and every value must be a non-empty, whitespace-free token — the same
+    /// invariants the grammar enforces on the wire.
+    #[serde(
+        default,
+        skip_serializing_if = "BTreeMap::is_empty",
+        deserialize_with = "deserialize_attrs"
+    )]
     pub attrs: BTreeMap<String, String>,
+}
+
+/// Deserialise `attrs`, re-checking the grammar's key/value invariants.
+fn deserialize_attrs<'de, D>(deserializer: D) -> Result<BTreeMap<String, String>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let raw = BTreeMap::<String, String>::deserialize(deserializer)?;
+    let mut attrs = BTreeMap::new();
+    for (key, value) in raw {
+        validate_attr(&key, &value).map_err(serde::de::Error::custom)?;
+        attrs.insert(key, value);
+    }
+    Ok(attrs)
+}
+
+/// Check one attribute pair against the wire grammar's invariants.
+fn validate_attr(key: &str, value: &str) -> Result<(), ValidationError> {
+    if !is_attr_key(key) {
+        return Err(ValidationError::InvalidAttributeKey(key.to_owned()));
+    }
+    if value.is_empty() || value.chars().any(char::is_whitespace) {
+        return Err(ValidationError::InvalidAttributeValue(value.to_owned()));
+    }
+    Ok(())
+}
+
+/// Does `key` match `[a-z][a-z0-9_]*`?
+fn is_attr_key(key: &str) -> bool {
+    let mut chars = key.chars();
+    matches!(chars.next(), Some(first) if first.is_ascii_lowercase())
+        && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
 }
 
 impl Record {

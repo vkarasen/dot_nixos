@@ -13,7 +13,7 @@
 //!
 //! This module also shows the second half of `bon`: [`count_by`] is a *function
 //! builder*, complementing the *struct builder* derived on
-//! [`Record`](crate::Record).
+//! [`crate::Record`].
 
 pub mod typestate;
 

@@ -10,20 +10,20 @@
 //!
 //! The two ecosystem halves are deliberately kept apart:
 //!
-//! * **winnow** owns *syntax*. [`raw_line`] recognises the shape of a line and
+//! * **winnow** owns *syntax*. `raw_line` recognises the shape of a line and
 //!   hands back borrowed slices plus a `Vec` of key/value pairs — no
 //!   allocation, no validation.
 //! * **serde** owns the *data model*. [`Record`] derives `Serialize` /
 //!   `Deserialize`, and the `nutype` newtypes inside it re-run their
 //!   validators when deserialised.
 //!
-//! The bridge is [`RawLine::into_record`]: it is the only place where borrowed
+//! The bridge is `RawLine::into_record`: it is the only place where borrowed
 //! syntax turns into owned domain values, and it is the only place that can
 //! produce a [`LibError::Validation`]. Nothing downstream re-checks the shape.
 //!
 //! # Streaming
 //!
-//! [`raw_line`] is written against [`Partial<&str>`], so winnow reports
+//! `raw_line` is written against [`Partial<&str>`], so winnow reports
 //! [`ErrMode::Incomplete`] whenever the buffer might still grow mid-token.
 //! [`LineParser`] uses exactly that signal to decide between "buffer more" and
 //! "this record is complete". Only [`LineParser::finish`] treats a leftover

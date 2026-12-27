@@ -4,7 +4,7 @@
 //! it accumulates into a fixed-shape array, which lets [`ndarray`] use its own
 //! element-wise `Add` as the reduce step. `Array2::zeros(shape)` is the
 //! identity, `acc[[row, col]] += 1` is the fold, and `a + b` (element-wise) is
-//! the reduce — the same three monoid pieces as [`crate::engine::aggregate`],
+//! the reduce — the same three monoid pieces as [`crate::engine::aggregate()`],
 //! with a different accumulator.
 
 use ndarray::Array2;

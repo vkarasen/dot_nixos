@@ -46,6 +46,9 @@ pub enum ValidationError {
     /// The attribute key does not match `[a-z][a-z0-9_]*`.
     #[error("`{0}` is not a valid attribute key")]
     InvalidAttributeKey(String),
+    /// The attribute value is empty or contains whitespace.
+    #[error("`{0}` is not a valid attribute value")]
+    InvalidAttributeValue(String),
     /// The same attribute key appeared twice in one record.
     #[error("attribute `{0}` appears more than once")]
     DuplicateAttribute(String),

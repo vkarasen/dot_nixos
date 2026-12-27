@@ -55,15 +55,17 @@ The crate is divided along a line that has nothing to do with the domain:
   `trait_variant`). It knows about *pulling the next item*, not about files.
 - `crates/tally-core/src/graph/` — petgraph algorithms over any
   `DiGraph<Component, ()>` (alias at `graph/mod.rs:22`; algorithms at `:69`,
-  `:85`). The algorithms are
+  `:84`). The algorithms are
   generic over the graph type; only the node payload is domain.
 
 **The domain**:
 
 - `crates/tally-core/src/model/` — `Level`, `Record`, and the nutype newtypes
-  (`model/record.rs:30`, `:135`, `model/value.rs:55`, `:80`, `:102`, `:124`).
+  `Component` and `Percent` (`model/record.rs:19`, `:122`,
+  `model/value.rs:34`, `:56`); attrs are validated by hand-written serde
+  guards in `model/record.rs`.
 - `crates/tally-core/src/grammar/` — the winnow parser for the line format
-  (`grammar/mod.rs:209`, `:260`).
+  (`grammar/mod.rs:189`, `:216`).
 
 **The test of that separation:** the `engine/` tree can be lifted into its own
 crate *unchanged* — no `use crate::model::…` appears in it. If you find yourself
@@ -102,9 +104,9 @@ The seams are traits, but they are all *statically* dispatched:
 
 `winnow` is used with a `Partial` stream so the parser borrows from the input
 `&str` and only allocates at the boundary where the owned AST (`Record`) is
-built. `LineParser` (`grammar/mod.rs:260`, `feed` at `:290`) keeps its own
+built. `LineParser` (`grammar/mod.rs:216`, `feed` at `:244`) keeps its own
 buffered offset so a
-line can be fed in pieces; `parse_line` (`grammar/mod.rs:209`) is the
+line can be fed in pieces; `parse_line` (`grammar/mod.rs:189`) is the
 one-shot form used by tests and doctests.
 
 ### Element-wise `Add` as the ndarray monoid
@@ -125,16 +127,20 @@ trait with static dispatch.
 
 Three complementary mechanisms, all in `model/`:
 
-- **Enums for closed sets** — `Level` (`model/record.rs:30`) has exactly six
+- **Enums for closed sets** — `Level` (`model/record.rs:19`) has exactly six
   variants; `Level::ALL` and `Level::COUNT` derive from it, so a matrix column
   count cannot drift. Note the three spellings documented there: wire form is
   upper-case (`INFO`), serde is lower-case (`info`), parsing is
   case-insensitive. `Deserialize` is hand-written for exactly that reason.
-- **`nutype` newtypes** — `Component` (`model/value.rs:55`), `AttrKey`
-  (`:80`), `AttrValue` (`:102`), `Percent` (`:124`). Validation runs in `try_new`
-  *and* on serde deserialisation, because nutype generates the serde impl
-  through the same constructor. That is the trust-boundary property
-  `crates/tally/tests/serde.rs` checks.
+- **`nutype` newtypes** — `Component` (`model/value.rs:34`) and `Percent`
+  (`model/value.rs:56`). Validation runs in `try_new` *and* on serde
+  deserialisation, because nutype generates the serde impl through the same
+  constructor. Attribute keys and values are **not** nutype newtypes: they are
+  validated by hand-written `deserialize_with` guards in `model/record.rs`
+  (`deserialize_attrs` / `validate_attr` / `is_attr_key`, around
+  `model/record.rs:137-171`), which return `ValidationError::InvalidAttributeKey`
+  / `ValidationError::InvalidAttributeValue`. That is the trust-boundary
+  property `crates/tally/tests/serde.rs` checks.
 - **Typestate** — `Pipeline<Parsed>` → `Pipeline<Aggregated>`
   (`build/typestate.rs:27`, `aggregate` at `:63`). `Aggregated` has no public
   constructor, so the only way to reach `.emit()` is to aggregate first.
@@ -168,7 +174,7 @@ streaming mode `LineParser` relies on. It is also what `toml`'s own parser uses
 now, so the toolchain is coherent.
 
 **bon.** Compile-time typestate builders — a *struct* builder on `Record`
-(`model/record.rs:134` derives `bon::Builder`) and a *function* builder on
+(`model/record.rs:121` derives `bon::Builder`) and a *function* builder on
 `count_by` (`build/mod.rs:62` attribute, `:64` fn). The call site reads as named
 arguments (`count_by().records(&r).key(Key::Level).call()`) with no runtime
 allocation and no separate manual builder type.
@@ -199,7 +205,7 @@ flattened into the subcommands that need it, so the constraint is declared once.
 
 **tracing.** A strict superset of `log`: the library links only `tracing` and
 emits events with module-path targets; the CLI installs the subscriber once
-(`init_logging`, `crates/tally/src/lib.rs:36`). That is why `cli` and
+(`init_logging`, `crates/tally/src/lib.rs:34`). That is why `cli` and
 `tally_core::build::typestate` are distinguishable in the same output — see the
 README's verbosity section.
 
@@ -278,8 +284,10 @@ Two layers, split along the crate boundary:
 - `tally-core` exposes exactly one error type, `LibError`
   (`crates/tally-core/src/error.rs`), with leaves `ParseError` and
   `ValidationError`. The variants are parse / validation / io / graph-cycle /
-  empty. Leaves are plain data (`Clone + Eq`) so tests can compare them;
-  `LibError` is not, since it wraps `std::io::Error`.
+  empty; `ValidationError`'s sub-variants include `InvalidAttributeKey` and
+  `InvalidAttributeValue` for the hand-written attribute guards. Leaves are
+  plain data (`Clone + Eq`) so tests can compare them; `LibError` is not, since
+  it wraps `std::io::Error`.
 - The CLI returns `miette::Result` and enables `fancy`. Library errors are
   converted once, at the boundary, via `IntoDiagnostic`, and handlers add
   context with `.wrap_err(...)` where it helps. The rendered output is a
