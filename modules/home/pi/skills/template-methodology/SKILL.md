@@ -49,6 +49,9 @@ unit (fixtures/cases) + property-based (round-trip / no-panic) + snapshot.
 ## 8. Verify with mechanical gates AND a blind review
 build/test/lint/fmt + the language's package check, then an independent reviewer
 that answers real questions from the docs alone and audits file:line citations.
+A gate only counts when a fresh agent re-runs it from a clean state (no warmed
+`target/`, no un-added files) and reports its own output; the author's
+"all green" self-report is not evidence and must be re-derived before merge.
 
 ## 9. Version bumps: latest-that-works, report held-backs
 Expect routine friction: stale manifest hashes, license allowlist entries, source
