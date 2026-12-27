@@ -43,7 +43,7 @@ in {
             ## Instructions
             Run `./script.sh` to do X.
           ''';
-          "big-skill" = ./skills/big-skill; # dir with SKILL.md
+          "big-skill" = skills.mkSourceSkill "big-skill" ./skills/big-skill; # dir with SKILL.md
         }
       '';
     };

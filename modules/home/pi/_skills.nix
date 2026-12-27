@@ -20,10 +20,13 @@
             } > $out/SKILL.md
     '';
 
-  # Wrap an external skill source directory (one that already contains
-  # SKILL.md, e.g. from a flake input) into a skill derivation. Lets us consume
-  # a skill from another repo without copying its contents into this one: the
-  # source of truth stays the pinned flake input and updates on `tack update <pin>`.
+  # Wrap a skill source directory (one that already contains SKILL.md) into a
+  # skill derivation. `src` can be external (e.g. from a flake input, so the
+  # source of truth stays the pinned input and updates on `tack update <pin>`)
+  # or repo-local (e.g. `./skills/version-control`). Wrapping is required
+  # either way: passing a raw source path straight into settings.json yields a
+  # store path that the GC can delete, silently hiding the skill from the
+  # catalog.
   mkSourceSkill = name: src:
     pkgs.runCommandLocal "${name}-skill" {} ''
       mkdir -p "$out"

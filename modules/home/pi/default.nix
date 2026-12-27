@@ -24,7 +24,7 @@
       # Consumed from the agent-stuff flake input (flake = false), not copied in.
       nixSearchSkill = skills.mkSourceSkill "nix-search" (agentStuffSrc + "/skills/nix-search");
       # Companion guidance for the Google Workspace MCP server.
-      googleWorkspaceSkill = ./skills/google-workspace;
+      googleWorkspaceSkill = skills.mkSourceSkill "google-workspace" ./skills/google-workspace;
 
       # pi-blackhole: algorithmic compaction (zero LLM) + observational memory.
       # Scaled for 1M context windows.
@@ -204,15 +204,15 @@
           "nix-search" = nixSearchSkill;
           "herdr" = builtins.readFile (pkgs.herdr.src + "/skills/herdr/SKILL.md");
           "google-workspace" = googleWorkspaceSkill;
-          "linkedin-profile" = ./skills/linkedin-profile;
-          "profile-sync" = ./skills/profile-sync;
-          "obsidian-vault-bootstrap" = ./skills/obsidian-vault-bootstrap;
-          "obsidian-vault-maintenance" = ./skills/obsidian-vault-maintenance;
-          "obsidian-vault-read" = ./skills/obsidian-vault-read;
-          "oss-contrib" = ./skills/oss-contrib;
-          "userspace-mounts" = ./skills/userspace-mounts;
-          "video-analyzer" = ./skills/video-analyzer;
-          "version-control" = ./skills/version-control;
+          "linkedin-profile" = skills.mkSourceSkill "linkedin-profile" ./skills/linkedin-profile;
+          "profile-sync" = skills.mkSourceSkill "profile-sync" ./skills/profile-sync;
+          "obsidian-vault-bootstrap" = skills.mkSourceSkill "obsidian-vault-bootstrap" ./skills/obsidian-vault-bootstrap;
+          "obsidian-vault-maintenance" = skills.mkSourceSkill "obsidian-vault-maintenance" ./skills/obsidian-vault-maintenance;
+          "obsidian-vault-read" = skills.mkSourceSkill "obsidian-vault-read" ./skills/obsidian-vault-read;
+          "oss-contrib" = skills.mkSourceSkill "oss-contrib" ./skills/oss-contrib;
+          "userspace-mounts" = skills.mkSourceSkill "userspace-mounts" ./skills/userspace-mounts;
+          "video-analyzer" = skills.mkSourceSkill "video-analyzer" ./skills/video-analyzer;
+          "version-control" = skills.mkSourceSkill "version-control" ./skills/version-control;
         };
         settings = let
           # The `orchestrator` model tier IS the interactive session default.

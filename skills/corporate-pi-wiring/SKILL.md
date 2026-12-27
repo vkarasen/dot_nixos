@@ -175,7 +175,7 @@ corporate flake. This is the aspect that owns your corporate pi settings:
         skills = {
           "ast-bro" = skills.mkAstBroSkill;
           # Add corporate-specific skills here, e.g.:
-          # "my-corp-skill" = ./skills/my-corp-skill;   # dir with SKILL.md
+          # "my-corp-skill" = skills.mkSourceSkill "my-corp-skill" ./skills/my-corp-skill;   # dir with SKILL.md
           # "wiring" = skills.mkSourceSkill "corporate-pi-wiring"
           #              (inputs.private + "/skills/corporate-pi-wiring");
         };
